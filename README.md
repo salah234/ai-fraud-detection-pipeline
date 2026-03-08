@@ -1,108 +1,139 @@
+# 🛡️ Real‑Time AI Fraud Detection Pipeline
 
-🛡️ Real‑Time AI Fraud Detection Pipeline
-+
 A prototype system combining **Apache Spark**, **deep learning**, and **stream processing** to detect fraudulent transactions as they occur.
-+
-**Goal:** ingest streaming financial data, train/serve a neural‑network‑based model, and score transactions in real-time with low latency. <-Problem is a BINARY CLASSIFICATION PROBLEM>
-+
-+---
-+
-+## 📂 Project Structure - At end of project
 
-+
-+## 🚀 Getting Started
-+
-+### 1. Prerequisites
-+
-+- macOS / Linux
-+- Python 3.8+
-+- Apache Spark 3.0+ (local or cluster)
-+- Kafka (or any streaming broker)
-+- `docker` / `docker-compose` (for deployment)
-+- Optional: GPU hardware if training deep models
-+
-+Install Python packages:
-+
-+```bash
-+pip install -r requirements.txt
-+```
-+
-+---
-+
-+## 🛠️ Development Workflow
-+
-+### 2. Data Collection & Preparation
-+
-+1. **Acquire sample transaction data** (CSV/JSON).
-+2. Place raw files in `data/raw/`.
-+3. Run preprocessing scripts in `src/preprocessing/` to:
-+   - Clean missing values
-+   - Encode categorical fields
-+   - Scale numerical features
-+   - Save processed data to `data/processed/`.
-+
-+> Use Spark DataFrames for scalability; see `notebooks/prep.ipynb` for examples.
-+
-+### 3. Exploratory Analysis
-+
-+- Open the Jupyter notebooks under `notebooks/` to:
-+  - Visualize transaction distributions
-+  - Identify fraud patterns
-+  - Prototype feature transformations
-+  - Try different neural‑network architectures using PyTorch or TensorFlow.
-+
-+### 4. Model Training
-+
-+- Implement training code in `src/model/train.py`.
-+- Use Spark’s MLlib or a custom neural‑network via `spark-submit` on a cluster. 
-+- Save the best model (e.g. serialized PyTorch `.pt` or Spark ML Pipeline) to `models/`.
-+
-> Include hyperparameter search and validation to avoid overfitting.
-+
-+### 5. Real‑Time Scoring Pipeline
-+
-+1. **Ingestion job** (`src/ingestion/streaming.py`):
-+   - Connect to Kafka topic `transactions`.
-+   - Read messages into a Spark Structured Streaming job.
-+2. **Feature engineering**: apply the same transformations as during training.
-+3. **Inference**: load the saved model and score each incoming record.
-+4. **Output**: write results to another Kafka topic, database, or dashboard.
-+
-> Deploy this pipeline with `spark-submit` or package as a Docker container.
-+
-+### 6. Evaluation & Monitoring
-+
-+- Build batch evaluation jobs (`src/model/evaluate.py`) using hold‑out data.
-+- Track metrics (AUC, precision, recall) over time.
-+- Use logging/alerting (e.g., Prometheus, Grafana) to monitor throughput, latency, and model drift.
-+
-+### 7. Deployment
-+
-+- Containerize components using the provided `Dockerfile`.
-+- Compose with `docker-compose.yml` to spin up Kafka, Spark, and the scoring service.
-+- Alternatively, deploy on a Kubernetes cluster with Helm charts.
-+
-+### 8. Testing
-+
-+- Write unit tests for preprocessing, model code, and streaming logic under `tests/`.
-+- Run:
-+
-+```bash
-+pytest tests/
-+```
-+
-+- Perform integration tests with a lightweight Kafka instance.
-+
-+---
-+
-+### 🔧 Tips & Next Steps
-+
-+1. **Data realism**: simulate real transaction streams with a generator.
-+2. **Model updates**: implement an online learning or periodic retraining mechanism.
-+3. **Scale**: evaluate performance on a Spark cluster with increasing load.
-+4. **Security**: ensure sensitive data is encrypted in transit and at rest.
-+
-+---
-+
-+### 🎯 Summary
-+
+**Goal:** ingest streaming financial data, train/serve a neural‑network-based model, and score transactions in real-time with low latency.  
+> **Problem type:** Binary classification (fraud / non-fraud)
+
+---
+
+## 📂 Project Structure
+```bash
+project-spark-nn/
+├─ data/
+│ ├─ raw/ # Raw transaction CSV/JSON files
+│ └─ processed/ # Cleaned, encoded, and scaled data
+├─ src/
+│ ├─ preprocessing/ # Data cleaning & feature engineering scripts
+│ ├─ model/
+│ │ ├─ train.py # Training script
+│ │ └─ evaluate.py # Evaluation & metrics
+│ ├─ inference/
+│ │ └─ inference.py # Real-time scoring
+│ └─ ingestion/ # Streaming ingestion scripts
+├─ models/ # Saved PyTorch or ML models
+├─ notebooks/ # EDA & prototyping notebooks
+└─ tests/ # Unit & integration tests
+```
+
+🛠️ Development Workflow
+2. Data Collection & Preparation
+```bash
+# Place raw CSV/JSON data in:
+data/raw/
+
+# Run preprocessing scripts:
+python src/preprocessing/preprocess.py
+
+# Processed files will be saved to:
+data/processed/
+```
+
+Steps:
+
+Clean missing values
+
+Encode categorical fields
+
+Scale numerical features
+
+Use Spark DataFrames for scalability; see notebooks/prep.ipynb.
+
+3. Exploratory Analysis
+```bash
+# Launch Jupyter notebooks
+jupyter notebook notebooks/
+```
+
+Visualize transaction distributions
+
+Identify fraud patterns
+
+Prototype feature transformations
+
+Try different NN architectures (PyTorch/TensorFlow)
+
+
+4. Model Training
+```bash
+# Train the neural network
+python src/model/train.py
+```
+
+Save best model to models/ai_fraud_nn.pt
+
+Include hyperparameter tuning and validation
+
+Use Spark MLlib or custom PyTorch NN with spark-submit for cluster training.
+
+5. Real‑Time Scoring Pipeline
+```bash
+# Run streaming ingestion & inference
+spark-submit src/ingestion/streaming.py
+```
+
+Steps:
+
+Connect to Kafka topic transactions
+
+Apply same feature transformations as training
+
+Load saved model and score each record
+
+Output results to Kafka, database, or dashboard
+
+Deploy as Docker container or via Kubernetes.
+
+6. Evaluation & Monitoring
+```bash
+# Run evaluation scripts on hold-out data
+python src/model/evaluate.py
+```
+
+Track metrics over time: Accuracy, AUC, Precision, Recall, F1
+
+Monitor throughput, latency, and model drift (Prometheus/Grafana)
+
+7. Deployment
+```bash
+# Build Docker image
+docker build -t fraud-detection:latest .
+
+# Launch services with Docker Compose
+docker-compose up
+```
+
+Optionally deploy on Kubernetes with Helm charts
+
+8. Testing
+```bash
+# Unit tests
+pytest tests/
+
+# Integration tests with lightweight Kafka
+pytest tests/integration/
+```
+
+9. Metrics of Baseline Neural Network Model for Fraud Detection
+
+**Optimal Threshold (F1-based):** 0.95 
+
+| Metric    | Value  |
+|-----------|--------|
+| Accuracy  | 0.9984 |
+| AUC       | 0.9993 |
+| Precision | 0.4445 |
+| Recall    | 0.9955 |
+| F1 Score  | 0.6146 |
+
+Precision and F1-Score could be improved with SMOTE but decided to roll with Weighted random sampling to improve metrics from previous runs.
