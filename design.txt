@@ -108,3 +108,5 @@ MLFlow notes:
 
 
 - For Neural Network, ML models large ones -> better to move the model to a separate file containing model architecture.
+mlruns/ stores metadata, artifiacts, models used in mlflow 
+- To optimize memory (add to gitignore and then to store use LFS or industry (put into large storage like Blob or AWS S3))
