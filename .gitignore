@@ -2,6 +2,9 @@
 data/
 datasets/
 
+
+# MLFlow Artifacts
+mlruns/
 # Notebooks - Optional
 explore-notebooks/
 *.ipynb
