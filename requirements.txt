@@ -1,0 +1,12 @@
+numpy
+torch
+pandas==2.3.3
+pyarrow==22.0.0 --only-binary :all:
+pyspark
+kafka-python
+ucimlrepo
+kagglehub
+ipykernel
+matplotlib
+seaborn
+scikit-learn

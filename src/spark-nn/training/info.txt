@@ -1,0 +1,3 @@
+For training -> use MLflow for tracking during Neural Network Training
+Same for inference 
+For monitoring -> MLflow logging (for inference and model drift)

@@ -1,0 +1,93 @@
+Process
+
+RAW CSV
+   ↓
+ingestion/batch_ingest.py <- need to save the scaled and cleaned train and test into a parquet as well and save the scaler 
+   ↓
+processed parquet
+   ↓
+ingestion/replay_to_kafka.py
+   ↓
+Kafka topic
+   ↓
+streaming/spark_consumer.py
+   ↓
+inference/predict.py
+   ↓
+monitoring/mlflow_logger.py
+
+
+NN -> if imbalanced can use class weighting 
+<- Need to use MLFlow to track training process (log the components (layers, activation, optim, lr, batchsize, train_acc, train_auc))
+-> test -> test metrics
+
+After doing NN model (Train and Test with Monitoring ) in /streaming, can replay the parquet data to simulate
+streaming data
+EX: in /streaming
+from kafka import KafkaProducer
+import pandas as pd
+import json
+
+# Load offline processed data
+df = pd.read_parquet("data/processed/processed_data.parquet")
+
+producer = KafkaProducer(
+    bootstrap_servers='localhost:9092',
+    value_serializer=lambda v: json.dumps(v).encode('utf-8')
+)
+
+for row in df.to_dict(orient='records'):
+    producer.send('transactions', row)
+
+producer.flush()
+producer.close()
+
+# Later on
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder.appName("Fraud-Kafka-Streaming").getOrCreate()
+
+# Read from Kafka
+kafka_df = spark.readStream.format("kafka") \
+    .option("kafka.bootstrap.servers", "localhost:9092") \
+    .option("subscribe", "transactions") \
+    .option("startingOffsets", "earliest") \
+    .load()
+
+# Kafka stores data in 'value' column as bytes
+from pyspark.sql.functions import col, from_json
+from pyspark.sql.types import StructType, StructField, StringType, DoubleType, IntegerType
+
+schema = StructType([
+    StructField("step", DoubleType(), True),
+    StructField("type", StringType(), True),
+    StructField("amount", DoubleType(), True),
+    StructField("oldbalanceOrg", DoubleType(), True),
+    StructField("newbalanceOrig", DoubleType(), True),
+    StructField("oldbalanceDest", DoubleType(), True),
+    StructField("newbalanceDest", DoubleType(), True),
+    StructField("isFraud", IntegerType(), True),
+    StructField("isFlaggedFraud", IntegerType(), True),
+    StructField("encoded_type", IntegerType(), True)
+])
+
+transactions_df = kafka_df.select(from_json(col("value").cast("string"), schema).alias("data")).select("data.*")
+
+// Load same VectorAssembler and scalar from normal training as well as the NN model to do it (Make a function that loads the data into pytorch (DRY Method))
+// Write model results to the created Kafka topic 
+Class Imbalance -> Lead to ML model memorizing the data thats more (overfitting) or can underfit
+Ways -> Class weighting, Data Augmentation, SMOTE
+
+For training and testing phase
+   /training
+-> train.py -> does the training phase and constructing ML/NN model as well as doing MLFlow tracking
+   - Model: 4-Layer NN using ReLU activation and sigmoid output layer since binary
+   - InputSize: training input data size 
+   - Activation: Adam (lr -> start with 0.001 then do hyperparameter tuning)
+   - Num classes is 2 since either fraud or not fraud
+   - 
+   - Save trained model to /models
+  /testing 
+   -> load the model -> can be in separate file and then import in inference.py 
+   - inference.py -> do predictions and do an accuracy (ones predict_prob was one) / len(samples)
+

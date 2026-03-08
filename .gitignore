@@ -1,0 +1,21 @@
+# Data - MUST be gray
+data/
+datasets/
+
+# Notebooks - Optional
+explore-notebooks/
+*.ipynb
+
+# Virtual environments - MUST be gray
+spark-venv/
+venv/
+env/
+
+# Models - MUST be gray
+models/
+*.pth
+*.pt
+*.h5
+
+# Python cache
+__pycache__/
