@@ -1,7 +1,7 @@
 numpy
 torch
 pandas==2.3.3
-pyarrow==22.0.0 --only-binary :all:
+pyarrow==22.0.0
 pyspark
 kafka-python
 ucimlrepo
@@ -10,3 +10,7 @@ ipykernel
 matplotlib
 seaborn
 scikit-learn
+mlflow
+pytest
+evidently
+load-dotenv

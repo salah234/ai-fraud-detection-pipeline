@@ -76,7 +76,7 @@ transactions_df = kafka_df.select(from_json(col("value").cast("string"), schema)
 // Load same VectorAssembler and scalar from normal training as well as the NN model to do it (Make a function that loads the data into pytorch (DRY Method))
 // Write model results to the created Kafka topic 
 Class Imbalance -> Lead to ML model memorizing the data thats more (overfitting) or can underfit
-Ways -> Class weighting, Data Augmentation, SMOTE
+Ways -> Class weighting, Data Augmentation, SMOTE (for weight class need not shuffle since both control distribution of data)
 
 For training and testing phase
    /training
@@ -91,3 +91,29 @@ For training and testing phase
    -> load the model -> can be in separate file and then import in inference.py 
    - inference.py -> do predictions and do an accuracy (ones predict_prob was one) / len(samples)
 
+
+MLFlow notes:
+- mlflow ui: Read-only
+- mlflow server \
+    --backend-store-uri sqlite:///mlflow.db \
+    --default-artifact-root ./mlruns \
+    --host 0.0.0.0 \
+    --port <PORT> -> Actually logs runs and connect to mlflow server
+    - Server port MUST MATCH THE URI in the training file (train.py) and inference
+    - also need cors-allowed-origins "*" (allows any website to access MLflow data)
+      - might not be good in industry since might be more protected but since this is 
+      personal project I should be good
+- mlflow.db
+
+
+
+- For Neural Network, ML models large ones -> better to move the model to a separate file containing model architecture.
+mlruns/ stores metadata, artifiacts, models used in mlflow 
+- To optimize memory (add to gitignore and then to store use LFS or industry (put into large storage like Blob or AWS S3))
+
+For making Docker file 
+- can make a shell script that 
+
+Option 2 — Mount Parquet at runtime <- docker run -v <File to Mount>
+
+This is better for ML projects:
