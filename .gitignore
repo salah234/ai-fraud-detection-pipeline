@@ -1,4 +1,4 @@
-# Data - MUST be gray
+# Data
 data/
 datasets/
 
@@ -9,12 +9,21 @@ mlruns/
 explore-notebooks/
 *.ipynb
 
-# Virtual environments - MUST be gray
+# Virtual environments
 spark-venv/
 venv/
 env/
 
-# Models - MUST be gray
+# Heavy Large Datasets
+src/spark-nn/training/*.parquet/
+src/spark-nn/inference/*.parquet/
+src/spark-nn/train/*.parquet/
+
+# Spark temp files
+*.crc
+_SUCCESS
+
+# Models
 models/
 *.pth
 *.pt
@@ -22,3 +31,5 @@ models/
 
 # Python cache
 __pycache__/
+
+*.env
